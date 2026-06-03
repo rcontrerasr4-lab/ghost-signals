@@ -1,0 +1,7 @@
+{
+  "name": "ghost-signals",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,83 @@
+<ion-content class="ion-padding">
+
+  <div class="login-container">
+
+    <!-- Logo -->
+    <div class="logo-section">
+      <div class="logo-icon">👻</div>
+      <h1>Ghost Signals</h1>
+      <p>Mensajes que viven en el lugar</p>
+    </div>
+
+    <!-- Error -->
+    @if (errorMessage()) {
+      <div class="error-banner">
+        ⚠ {{ errorMessage() }}
+      </div>
+    }
+
+    <!-- Botón Google -->
+    <ion-button
+      expand="block"
+      class="google-btn"
+      (click)="loginWithGoogle()"
+      [disabled]="isLoading()">
+      <ion-icon name="logo-google" slot="start"></ion-icon>
+      Continuar con Google
+    </ion-button>
+
+    <div class="divider">
+      <span>o con email</span>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="loginForm">
+
+      <ion-item>
+        <ion-input
+          formControlName="email"
+          type="email"
+          label="Email"
+          labelPlacement="floating"
+          placeholder="tu@email.com">
+        </ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-input
+          formControlName="password"
+          type="password"
+          label="Contraseña"
+          labelPlacement="floating"
+          placeholder="••••••••">
+          <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+        </ion-input>
+      </ion-item>
+
+      <ion-button
+        expand="block"
+        class="ion-margin-top"
+        (click)="loginWithEmail()"
+        [disabled]="isLoading() || loginForm.invalid">
+        @if (isLoading()) {
+          <ion-spinner name="crescent"></ion-spinner>
+        } @else {
+          Entrar
+        }
+      </ion-button>
+
+    </form>
+
+    <!-- Links -->
+    <div class="links">
+      <ion-text (click)="goToRegister()">
+        ¿Sin cuenta? <span class="link">Regístrate</span>
+      </ion-text>
+      <ion-text (click)="goToResetPassword()">
+        <span class="link-muted">¿Olvidaste la contraseña?</span>
+      </ion-text>
+    </div>
+
+  </div>
+
+</ion-content>

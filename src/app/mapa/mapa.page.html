@@ -1,0 +1,35 @@
+<ion-content>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <ion-spinner name="crescent"></ion-spinner>
+      <ion-text>Obteniendo tu ubicación...</ion-text>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="error-banner">
+      ⚠ {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Mapa -->
+  <div id="map"></div>
+
+  <!-- Botón centrar -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="start">
+    <ion-fab-button size="small" color="light" (click)="centerOnUser()">
+      <ion-icon name="locate-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Botón crear señal -->
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="goToCreateSignal()">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>
