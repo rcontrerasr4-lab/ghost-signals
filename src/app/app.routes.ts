@@ -41,8 +41,22 @@ export const routes: Routes = [
     canActivate: [noAuthGuard]
   },
   {
+    path: 'signal-detail/:id',
+    loadComponent: () => import('./signal-detail/signal-detail.page').then( m => m.SignalDetailPage),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'crear-signal',
+    loadComponent: () => import('./crear-signal/crear-signal.page').then(m => m.CrearSignalPage),
+    canActivate: [authGuard],
+  },
+  {
     path: '**',
     redirectTo: 'login',
     pathMatch: 'full'
-  }
+  },
+  {
+    path: 'crear-signal',
+    loadComponent: () => import('./crear-signal/crear-signal.page').then( m => m.CrearSignalPage)
+  },
 ];

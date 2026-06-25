@@ -1,31 +1,28 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonItem, IonInput, IonButton, IonSpinner,
-  IonBackButton, IonButtons } from '@ionic/angular/standalone';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { IonContent, IonItem, IonInput, IonButton, IonSpinner, IonBackButton, IonHeader, IonToolbar, IonTitle, IonButtons } from '@ionic/angular/standalone';
 import { Auth } from '../core/services/auth';
 import { getFirebaseErrorMessage } from '../core/services/firebase-errors';
 
 @Component({
   selector: 'app-reset-password',
   templateUrl: './reset-password.page.html',
-  styleUrls: ['./reset-password.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonBackButton, IonButtons],
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonBackButton, IonButtons],
 })
 export class ResetPasswordPage {
+
+  private fb = inject(FormBuilder);
+  private auth = inject(Auth);
+  private router = inject(Router);
 
   resetForm: FormGroup;
   isLoading = signal(false)
   errorMessage = signal('');
   emailSent = signal(false);
 
-  constructor(
-    private fb: FormBuilder,
-    private auth: Auth,
-    private router: Router
-  ) {
+  constructor() {
     this.resetForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
     });

@@ -1,0 +1,85 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/explorar"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Señal</ion-title>
+    @if (isOwner) {
+      <ion-buttons slor="end">
+        <ion-button (click)="goToEdit()">
+          <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button color="danger" (click)="confirmDelete()">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  @if (isLoading()) {
+    <div class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  }
+
+  @if (!isLoading() && signal_()) {
+    <div class="detail-container">
+
+      @if (signal_()!.imageURL) {
+        <div class="signal-image">
+          <img [src]="signal_()!.imageURL" alt="Imagen de la señal">
+        </div>
+      } @else {
+        <div class="signal-image-placeholder">
+          <span>👻</span>
+        </div>
+      }
+
+      <div class="signal-body">
+        <div class="user-row">
+          <div class="avatar">
+            {{ getInitials(signal_()!.userDisplayName) }}
+          </div>
+          <div class="user-info">
+            <span class="user-name">{{ signal_()!.userDisplayName }}</span>
+            <span class="signal-time">{{ getTimeAgo(signal_()!.createdAt) }}</span>
+          </div>
+          <span class="signal-category">{{ signal_()!.category }}</span>
+        </div>
+
+        <p class="signal-message">{{ signal_()!.message }}</p>
+
+        @if (signal_()!.address) {
+          <div class="location-row">
+            <ion-icon name="location-outline"></ion-icon>
+            <span>{{ signal_()!.address }}</span>
+          </div>
+        }
+
+        <div class="actions-row">
+          <ion-button fill="clear" [color]="isLiked ? 'danger' : 'medium'" (click)="toggleLike()" [disabled]="isLiking()">
+            <ion-icon [name]="isLiked ? 'heart' : 'heart-outline'" slot="start"></ion-icon>
+            {{ signal_()!.likes }}
+          </ion-button>
+
+          <ion-button fill="clear" color="medium" (click)="shareSignal()">
+            <ion-icon name="share-outline" slot="start"></ion-icon>
+            Compartir
+          </ion-button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (!isLoading() && !signal_()) {
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <h3>Señal no encontrada</h3>
+      <p>Esta señal ya no existe o fue eliminada</p>
+    </div>
+  }
+  
+</ion-content>

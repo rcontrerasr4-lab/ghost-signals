@@ -1,8 +1,7 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { IonContent, IonItem, IonInput, IonButton, IonIcon, IonSpinner, IonText, IonInputPasswordToggle, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { IonContent, IonItem, IonInput, IonButton, IonIcon, IonSpinner, IonText, IonInputPasswordToggle } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { logoGoogle, mailOutline, lockClosedOutline } from 'ionicons/icons';
 import { Auth } from '../core/services/auth';
@@ -11,21 +10,20 @@ import { getFirebaseErrorMessage } from '../core/services/firebase-errors';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, ReactiveFormsModule, IonItem, IonInput, IonButton, IonIcon, IonSpinner, IonText, IonInputPasswordToggle],
+  imports: [IonContent, ReactiveFormsModule, IonItem, IonInput, IonButton, IonIcon, IonSpinner, IonText, IonInputPasswordToggle],
 })
 export class LoginPage {
 
+  private fb = inject(FormBuilder);
+  private auth = inject(Auth);
+  private router = inject(Router);
+    
   loginForm: FormGroup;
   isLoading = signal(false);
   errorMessage = signal('');
 
-  constructor(
-    private auth: Auth,
-    private router: Router,
-    private fb: FormBuilder
-  ) {
+  constructor() {
     addIcons({ logoGoogle, mailOutline, lockClosedOutline });
 
     this.loginForm = this.fb.group({

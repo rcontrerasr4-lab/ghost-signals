@@ -1,27 +1,29 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon, IonSpinner, IonText } from '@ionic/angular/standalone';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { IonContent, IonFab, IonFabButton, IonIcon, IonSpinner, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { locateOutline, addOutline } from 'ionicons/icons';
-import { Geolocation } from '@capacitor/geolocation';
 import * as L from 'leaflet';
+import { SignalService } from '../core/services/signal';
+import { Signal } from '../core/models/signal-model';
 
 @Component({
   selector: 'app-mapa',
   templateUrl: './mapa.page.html',
-  styleUrls: ['./mapa.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, IonFab, IonFabButton, IonIcon, IonSpinner, IonText, CommonModule, FormsModule]
+  imports: [IonContent, IonFab, IonFabButton, IonIcon, IonSpinner, IonText],
 })
 export class MapaPage implements OnInit, OnDestroy {
 
+  private signalService = inject(SignalService);
+  private router = inject(Router);
+
   private map!: L.Map;
   private userMarker!: L.CircleMarker;
+  private signalMarkers: L.Marker[] = [];
 
   isLoading = signal(true);
   errorMessage = signal('');
-
   userLat = signal(0);
   userLng = signal(0);
 
@@ -34,18 +36,12 @@ export class MapaPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if (this.map) {
-      this.map.remove();
-    }
+    if (this.map) this.map.remove();
   }
 
   async initMap() {
     try {
-      await Geolocation.requestPermissions();
-      const position = await Geolocation.getCurrentPosition({
-        enableHighAccuracy: true,
-      });
-
+      const position = await this.getPosition();
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
@@ -66,23 +62,25 @@ export class MapaPage implements OnInit, OnDestroy {
       this.userMarker = L.circleMarker([lat, lng], {
         radius: 8,
         fillColor: '#185FA5',
-        fillOpacity: 0.1,
-        color: '#185FA5',
-        weight: 1,
+        fillOpacity: 1,
+        color: 'white',
+        weight: 2,
       }).addTo(this.map);
 
       L.circle([lat, lng], {
         radius: 150,
         fillColor: '#185FA5',
-        fillOpacity: 0.01,
+        fillOpacity: 0.1,
         color: '#185FA5',
         weight: 1,
       }).addTo(this.map);
 
       this.isLoading.set(false);
 
+      await this.loadSignals();
+
     } catch (error) {
-      console.error('Error al obtener la ubicación:', error);
+      console.error('Error:', error);
       this.errorMessage.set('No se pudo obtener la ubicación. Activa el GPS e inténtalo de nuevo.');
       this.isLoading.set(false);
 
@@ -98,11 +96,49 @@ export class MapaPage implements OnInit, OnDestroy {
     }
   }
 
+  async loadSignals() {
+    try {
+      const signals = await this.signalService.getAllSignals();
+      this.renderSignalMarkers(signals);
+    } catch (error) {
+      console.error('Error cargando señales:', error);
+    }
+  }
+
+  renderSignalMarkers(signals: Signal[]) {
+    this.signalMarkers.forEach(m => m.remove());
+    this.signalMarkers = [];
+
+    const ghostIcon = L.divIcon({
+      html: `<div class="ghost-pin">👻</div>`,
+      className: '',
+      iconSize: [32, 32],
+      iconAnchor: [16, 16],
+    });
+
+    signals.forEach(signal => {
+      const marker = L.marker([signal.latitude, signal.longitude], { icon: ghostIcon });
+
+      const distancia = this.signalService.calculateDistance(this.userLat(), this.userLng(), signal.latitude, signal.longitude);
+      const distanciaTexto = distancia < 1000 ? `${Math.round(distancia)} m` : `${(distancia / 1000).toFixed(1)} km`;
+
+      marker.bindPopup(`
+        <div class="signal-popup">
+          <strong>${signal.userDisplayName}</strong>
+          <p>${signal.message}</p>
+          <span class="category">${signal.category}</span>
+          <span class="distance">${distanciaTexto}</span>
+        </div>
+      `);
+
+      marker.addTo(this.map);
+      this.signalMarkers.push(marker);
+    });
+  }
+
   async centerOnUser() {
     try {
-      const position = await Geolocation.getCurrentPosition({
-        enableHighAccuracy: true,
-      });
+      const position = await this.getPosition();
       const lat = position.coords.latitude;
       const lng = position.coords.longitude;
 
@@ -120,6 +156,19 @@ export class MapaPage implements OnInit, OnDestroy {
   }
 
   goToCreateSignal() {
-    console.log('Crear señal en:', this.userLat(), this.userLng());
+    this.router.navigate(['/crear-signal']);
+  }
+
+  private getPosition(): Promise<GeolocationPosition> {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error('Geolocalización no soportada'));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(resolve, reject, {
+        enableHighAccuracy: true,
+        timeout: 10000,
+      });
+    });
   }
 }

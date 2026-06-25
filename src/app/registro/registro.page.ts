@@ -1,9 +1,7 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { FormsModule, FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar, IonItem, IonInput, IonButton,
-  IonSpinner, IonText, IonInputPasswordToggle, IonBackButton, IonButtons } from '@ionic/angular/standalone';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import { IonContent, IonItem, IonInput, IonButton, IonSpinner, IonText, IonInputPasswordToggle, IonBackButton, IonHeader, IonToolbar, IonTitle, IonButtons } from '@ionic/angular/standalone';
 import { Auth } from '../core/services/auth';
 import { getFirebaseErrorMessage } from '../core/services/firebase-errors';
 
@@ -19,22 +17,21 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-registro',
   templateUrl: './registro.page.html',
-  styleUrls: ['./registro.page.scss'],
   standalone: true,
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonText, IonInputPasswordToggle, IonBackButton, IonButtons],
+  imports: [IonContent, IonHeader, IonTitle, IonToolbar, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonText, IonInputPasswordToggle, IonBackButton, IonButtons],
 })
 export class RegistroPage {
+
+  private fb = inject(FormBuilder);
+  private auth = inject(Auth);
+  private router = inject(Router);
 
   registroForm: FormGroup;
   isLoading = signal(false);
   errorMessage = signal('');
   emailSent = signal(false);
 
-  constructor(
-    private auth: Auth,
-    private fb: FormBuilder,
-    private router: Router
-  ) {
+  constructor() {
     this.registroForm = this.fb.group({
       displayName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],

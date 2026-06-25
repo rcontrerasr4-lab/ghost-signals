@@ -1,13 +1,70 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar>
-    <ion-title>explorar</ion-title>
+    <ion-title>Explorar</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar 
+      placeholder="Buscar señales, lugares..."
+      (ionInput)="onSearch($event)"
+      [debounce]="300">
+    </ion-searchbar>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">explorar</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content>
+
+  <ion-refresher slot="fixed" (ionRefresh)="onRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="categories-scroll">
+    @for (cat of categories; track cat.value) {
+      <ion-chip 
+        [class.selected]="selectedCategory() === cat.value"
+        (click)="selectCategory(cat.value)">
+        <ion-label>{{ cat.label }}</ion-label>
+      </ion-chip>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+    </div>
+  }
+
+  @if (!isLoading()) {
+    @if (filteredSignals().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">👻</div>
+        <h3>No hay señales</h3>
+        <p>Sé el primero en compartir una señal.</p>
+      </div>
+    }
+
+    <ion-list>
+      @for (signal of filteredSignals(); track signal.id) {
+        <ion-item (click)="goToDetail(signal)" button detail>
+
+          <ion-avatar slot="start">
+            <div class="avatar-initials">
+              {{ getInitials(signal.userDisplayName) }}
+            </div>
+          </ion-avatar>
+
+          <div class="signal-content">
+            <div class="signal-header">
+              <span class="signal-user">{{ signal.userDisplayName }}</span>
+              <span class="signal-time">{{ getTimeAgo(signal.createdAt) }}</span>
+            </div>
+            <p class="signal-message">{{ signal.message }}</p>
+            <div class="signal-footer">
+              <span class="signal-category">{{ signal.category }}</span>
+              <span class="signal-likes">♡ {{ signal.likes }}</span>
+            </div>
+          </div>
+        </ion-item>
+      }
+    </ion-list>
+  }
 </ion-content>

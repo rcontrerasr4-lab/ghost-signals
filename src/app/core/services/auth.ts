@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import {
   getAuth,
   signInWithEmailAndPassword,
@@ -20,10 +20,12 @@ import { UserService } from './user';
 export class Auth {
 
   private auth = getAuth();
+  private userService = inject(UserService);
+
   currentUser = signal<User | null>(null);
   isLoading = signal<boolean>(true);
 
-  constructor(private userService: UserService) {
+  constructor() {
     onAuthStateChanged(this.auth, async (user) => {
       this.currentUser.set(user);
 
