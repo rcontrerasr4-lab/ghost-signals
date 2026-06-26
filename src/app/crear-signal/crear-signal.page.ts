@@ -16,7 +16,7 @@ import { SIGNAL_CATEGORIES, SignalCategory } from '../core/models/signal-model';
 @Component({
   selector: 'app-crear-signal',
   templateUrl: './crear-signal.page.html',
-  styleUrl: './crear-signal.page.scss',
+  styleUrls: ['./crear-signal.page.scss'],
   standalone: true,
   imports: [ReactiveFormsModule,
     IonContent, IonHeader, IonToolbar, IonTitle,

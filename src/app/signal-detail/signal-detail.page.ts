@@ -14,7 +14,7 @@ import { Signal } from '../core/models/signal-model';
 @Component({
   selector: 'app-signal-detail',
   templateUrl: './signal-detail.page.html',
-  styleUrl: './signal-detail.page.scss',
+  styleUrls: ['./signal-detail.page.scss'],
   standalone: true,
   imports: [IonContent, IonHeader, IonToolbar, IonTitle,
     IonButtons, IonBackButton, IonButton, IonIcon,

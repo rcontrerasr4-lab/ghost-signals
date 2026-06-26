@@ -10,7 +10,7 @@ import { Signal } from '../core/models/signal-model';
 @Component({
   selector: 'app-mapa',
   templateUrl: './mapa.page.html',
-  styleUrl: './mapa.page.scss',
+  styleUrls: ['./mapa.page.scss'],
   standalone: true,
   imports: [IonContent, IonFab, IonFabButton, IonIcon, IonSpinner, IonText],
 })

@@ -11,7 +11,7 @@ import { DatePipe } from '@angular/common';
 @Component({
   selector: 'app-explorar',
   templateUrl: './explorar.page.html',
-  styleUrl: './explorar.page.scss',
+  styleUrls: ['./explorar.page.scss'],
   standalone: true,
   imports: [IonContent, IonHeader, IonToolbar, IonTitle,
     IonSearchbar, IonChip, IonLabel, IonList,
