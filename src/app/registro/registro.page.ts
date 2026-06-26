@@ -17,6 +17,7 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 @Component({
   selector: 'app-registro',
   templateUrl: './registro.page.html',
+  styleUrl: './registro.page.scss',
   standalone: true,
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonText, IonInputPasswordToggle, IonBackButton, IonButtons],
 })

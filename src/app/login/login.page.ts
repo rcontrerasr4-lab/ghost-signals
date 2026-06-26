@@ -10,6 +10,7 @@ import { getFirebaseErrorMessage } from '../core/services/firebase-errors';
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
+  styleUrl: './login.page.scss',
   standalone: true,
   imports: [IonContent, ReactiveFormsModule, IonItem, IonInput, IonButton, IonIcon, IonSpinner, IonText, IonInputPasswordToggle],
 })

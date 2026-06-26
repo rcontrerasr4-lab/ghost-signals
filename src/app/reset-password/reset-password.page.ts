@@ -8,6 +8,7 @@ import { getFirebaseErrorMessage } from '../core/services/firebase-errors';
 @Component({
   selector: 'app-reset-password',
   templateUrl: './reset-password.page.html',
+  styleUrl: './reset-password.page.scss',
   standalone: true,
   imports: [IonContent, IonHeader, IonTitle, IonToolbar, ReactiveFormsModule, IonItem, IonInput, IonButton, IonSpinner, IonBackButton, IonButtons],
 })
